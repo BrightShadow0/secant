@@ -188,7 +188,10 @@ export function createBoard(canvas) {
             seen.add(r.eq);
             const p = r.pts[Math.floor(r.pts.length * 0.35)];
             if (!p) continue;
-            label(r.eq, sx(p.x), sy(p.y) - 11, COLORS[r.owner], 'center', 9.5, 0.62);
+            // Lift the second side's label so two graphs running close together do not
+            // print their equations on top of each other.
+            const lift = r.owner === 1 ? 23 : 11;
+            label(r.eq, sx(p.x), sy(p.y) - lift, COLORS[r.owner], 'center', 9.5, 0.62);
         }
     }
 
