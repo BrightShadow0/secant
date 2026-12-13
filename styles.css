@@ -118,6 +118,7 @@ button.primary:disabled {
 }
 
 canvas {
+    grid-row: 2;
     display: block;
     width: 100%;
     height: 100%;
@@ -129,6 +130,7 @@ canvas {
 }
 
 .sides {
+    grid-row: 1;
     display: flex;
     justify-content: space-between;
     gap: 16px;
