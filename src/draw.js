@@ -150,7 +150,9 @@ export function createBoard(canvas) {
     function roads(list, activeOwner) {
         for (const r of list) {
             const c = COLORS[r.owner];
-            line(r.pts, c, Math.max(1.8, scale * 0.055), null, r.owner === activeOwner ? 0.42 : 0.3);
+            // A parry is a mirror: dashed, so it never reads as a road.
+            const dash = r.mirror ? [7, 5] : null;
+            line(r.pts, c, Math.max(1.8, scale * 0.055), dash, r.owner === activeOwner ? 0.46 : 0.34);
         }
         for (const r of list) {
             if (!r.eq) continue;
