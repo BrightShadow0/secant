@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Secant · a graph duel on a coordinate plane</title>
+<meta name="description" content="Secant is a hotseat duel on a coordinate plane. Every shot is a graph, it stays on the board, and either side can ride it." />
+<meta name="theme-color" content="#efece3" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app" id="app">
+    <header class="topbar">
+        <div class="brand">
+            <span class="mark">SECANT</span>
+            <span class="sub">a graph duel</span>
+        </div>
+        <div class="round" id="roundLabel"></div>
+        <div class="topbar-right">
+            <button class="ghost" id="helpBtn" type="button">How to play</button>
+            <button class="ghost" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        </div>
+    </header>
+
+    <main class="stage" id="stage">
+        <canvas id="board"></canvas>
+        <div class="sides" id="sides">
+            <section class="side a" id="sideA">
+                <div class="side-top">
+                    <span class="who">Player 1</span>
+                    <span class="parries" id="parriesA" aria-label="parries left"></span>
+                </div>
+                <div class="hp"><div class="hp-fill" id="hpA"></div></div>
+                <div class="hp-num" id="hpNumA">100</div>
+            </section>
+            <section class="side b" id="sideB">
+                <div class="side-top">
+                    <span class="who">Player 2</span>
+                    <span class="parries" id="parriesB" aria-label="parries left"></span>
+                </div>
+                <div class="hp"><div class="hp-fill" id="hpB"></div></div>
+                <div class="hp-num" id="hpNumB">100</div>
+            </section>
+        </div>
+        <div class="turn" id="turnBanner"></div>
+    </main>
+
+    <footer class="dock" id="dock">
+        <div class="dock-row">
+            <div class="families" id="families"></div>
+            <div class="readout">
+                <div class="eq" id="eqLine">drag on the plane</div>
+                <div class="ink"><span class="ink-bar"><i id="inkFill"></i></span><span id="inkText">0 / 44</span></div>
+            </div>
+            <div class="actions" id="actions"></div>
+        </div>
+        <div class="hint" id="hint"></div>
+    </footer>
+</div>
+
+<div class="overlay" id="titleScreen">
+    <div class="card">
+        <div class="kicker">a hotseat duel on a coordinate plane</div>
+        <h1>SECANT</h1>
+        <p class="lede">Every shot is a graph. It stays on the board afterwards, and from then on either side can ride it.</p>
+        <div class="rules">
+            <div><b>1.</b> Drag on the plane. The curve runs from your bot through your pointer.</div>
+            <div><b>2.</b> Fire. Where your curve crosses an older shot at a shallow angle, the beam switches onto that graph and rides it. Old shots stay on the board as roads.</div>
+            <div><b>3.</b> The defender gets two parries a match. A parry is a mirror: cross one and the beam turns back along it, toward whoever fired.</div>
+        </div>
+        <div class="card-actions">
+            <button class="primary" id="startMatch" type="button">Start a match</button>
+            <button class="ghost" id="startPractice" type="button">Practice range</button>
+        </div>
+        <div class="footnote">First to two rounds. Pass the laptop between turns.</div>
+    </div>
+</div>
+
+<div class="overlay hidden" id="helpScreen">
+    <div class="card">
+        <div class="kicker">how to play</div>
+        <h2>The rules, in order</h2>
+        <ol class="rules-list">
+            <li><b>Plot.</b> Drag anywhere on the plane. Your shot leaves your bot and passes through your pointer: the pointer is the crest of the curve.</li>
+            <li><b>Four families.</b> Line, Parabola, Corner, Wave. Each one bends differently, and each costs the same ink, so a shape that wastes length is a shape that falls short.</li>
+            <li><b>Fire.</b> The beam runs along your graph until it hits a wall, runs out of ink, or finds a bot.</li>
+            <li><b>Ride.</b> Every shot you fire stays on the board as a road. Where a later beam crosses a road at less than 42 degrees, it switches onto it and follows it, in the direction it was already going. Your roads are their roads.</li>
+            <li><b>Parry.</b> After you fire, the defender may spend one of two parries to lay a mirror. Where the beam crosses a mirror at a shallow angle, it turns back along that curve, toward you. A parry can land your own shot on your own bot.</li>
+            <li><b>Straight lines are hard to steal.</b> A line crosses almost everything steeply, so a parry rarely catches one. That is what the Line family is for.</li>
+            <li><b>Score.</b> Damage depends on how close the beam passes to the bot. Three or four clean hits end a round. First to two rounds takes the match.</li>
+        </ol>
+        <div class="card-actions">
+            <button class="primary" id="helpClose" type="button">Back</button>
+        </div>
+    </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+    <div class="card">
+        <div class="kicker" id="endKicker">round over</div>
+        <h2 id="endTitle">Player 1 takes the round</h2>
+        <p class="lede" id="endBody"></p>
+        <div class="scoreboard" id="endScore"></div>
+        <div class="card-actions">
+            <button class="primary" id="endNext" type="button">Next round</button>
+            <button class="ghost" id="endMenu" type="button">Main menu</button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="src/game.js"></script>
+</body>
+</html>
