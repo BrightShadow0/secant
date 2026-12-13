@@ -117,17 +117,42 @@ export function createBoard(canvas) {
         ctx.restore();
     }
 
-    function walls(segs) {
-        for (const s of segs) {
-            ctx.save();
-            ctx.strokeStyle = INK;
-            ctx.lineWidth = Math.max(2.4, scale * 0.07);
-            ctx.lineCap = 'round';
+    function chip(text, x, y) {
+        ctx.save();
+        ctx.font = `9.5px ${MONO}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(text).width;
+        const padX = 5;
+        const hgt = 15;
+        const bx = x - padX;
+        const by = y - hgt / 2;
+        ctx.fillStyle = INK;
+        if (ctx.roundRect) {
             ctx.beginPath();
-            ctx.moveTo(sx(s.a.x), sy(s.a.y));
-            ctx.lineTo(sx(s.b.x), sy(s.b.y));
-            ctx.stroke();
-            ctx.restore();
+            ctx.roundRect(bx, by, tw + padX * 2, hgt, 3);
+            ctx.fill();
+        } else {
+            ctx.fillRect(bx, by, tw + padX * 2, hgt);
+        }
+        ctx.fillStyle = PAPER;
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+    }
+
+    function walls(segs) {
+        for (const pass of [0, 1]) {
+            for (const s of segs) {
+                ctx.save();
+                ctx.strokeStyle = pass === 0 ? PAPER : INK;
+                ctx.lineWidth = pass === 0 ? Math.max(4.6, scale * 0.13) : Math.max(2.2, scale * 0.065);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(sx(s.a.x), sy(s.a.y));
+                ctx.lineTo(sx(s.b.x), sy(s.b.y));
+                ctx.stroke();
+                ctx.restore();
+            }
         }
         // one label per wall group, at its middle
         const seen = new Set();
@@ -143,7 +168,7 @@ export function createBoard(canvas) {
         }
         for (const [text, list] of groups) {
             const mid = list[Math.floor(list.length / 2)];
-            label(text, sx(mid.a.x) + 6, sy(mid.a.y) - 12, '#4b4536', 'left', 10, 0.85);
+            chip(text, sx(mid.a.x) + 8, sy(mid.a.y) - 13);
         }
     }
 
@@ -200,6 +225,19 @@ export function createBoard(canvas) {
             ctx.restore();
         }
         const last = trace.path[trace.path.length - 1];
+        if (last && trace.outOfInk) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.9;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(sx(last.x), sy(last.y) - 11);
+            ctx.lineTo(sx(last.x), sy(last.y) + 11);
+            ctx.stroke();
+            ctx.restore();
+            label('out of ink', sx(last.x), sy(last.y) - 20, color, 'center', 10, 0.95);
+        }
         if (last && !trace.hit) {
             ctx.save();
             ctx.strokeStyle = color;
