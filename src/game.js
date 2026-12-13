@@ -404,7 +404,8 @@ function render() {
         beam: state.beam,
         floats: state.floats,
         hintText: state.hintText,
-        outOfInk: !!(state.plotCurve && state.plotCurve.truncated && !state.beam),
+        outOfInk: !!(state.phase === 'plot' && state.plotCurve && state.plotCurve.truncated
+            && state.preview && !state.preview.hit && !state.beam),
     });
 }
 
@@ -473,8 +474,14 @@ function syncUI() {
         const used = active.total || 0;
         const cap = active.ink;
         el.inkFill.style.width = Math.min(100, (100 * used) / cap) + '%';
-        el.inkText.textContent = active.truncated ? `${used.toFixed(1)} / ${cap} · out of ink` : `${used.toFixed(1)} / ${cap}`;
-        if (el.inkWrap) el.inkWrap.classList.toggle('spent', !!active.truncated);
+        // Only warn when the beam died short of what it was aimed at: a shot that ran
+        // out of ink before it could hit anything. A parry that uses its whole allowance
+        // is a full length parry, not an error.
+        const fellShort = state.phase === 'plot'
+            && !!active.truncated
+            && !(state.preview && state.preview.hit);
+        el.inkText.textContent = fellShort ? `${used.toFixed(1)} / ${cap} · out of ink` : `${used.toFixed(1)} / ${cap}`;
+        if (el.inkWrap) el.inkWrap.classList.toggle('spent', fellShort);
     } else {
         el.eq.textContent = state.phase === 'plot' ? 'drag on the plane' : '';
         if (el.inkWrap) el.inkWrap.classList.remove('spent');
