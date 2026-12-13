@@ -18,6 +18,8 @@ const board = createBoard(canvas);
 
 const el = {
     roundLabel: document.getElementById('roundLabel'),
+    turnLabel: document.getElementById('turnLabel'),
+    inkWrap: document.querySelector('.ink'),
     hpA: document.getElementById('hpA'),
     hpB: document.getElementById('hpB'),
     hpNumA: document.getElementById('hpNumA'),
@@ -402,6 +404,7 @@ function render() {
         beam: state.beam,
         floats: state.floats,
         hintText: state.hintText,
+        outOfInk: !!(state.plotCurve && state.plotCurve.truncated && !state.beam),
     });
 }
 
@@ -442,6 +445,15 @@ function syncUI() {
         ? 'practice'
         : `${state.arena.name} · round ${state.round} · ${state.scores[0]}–${state.scores[1]}`;
 
+    const whoNow = state.phase === 'parry' ? defenderSide() : state.turn;
+    el.turnLabel.textContent = state.mode === 'practice'
+        ? (state.phase === 'resolve' ? 'resolving' : 'practice: plot a shot')
+        : state.phase === 'plot' ? `Player ${whoNow + 1} to plot`
+        : state.phase === 'parry' ? `Player ${whoNow + 1} to parry`
+        : state.phase === 'resolve' ? 'resolving'
+        : '';
+    el.turnLabel.style.color = COLORS[whoNow];
+
     el.families.innerHTML = FAMILIES.map((f) =>
         `<button class="chip" data-family="${f.id}" aria-pressed="${state.family === f.id}" title="${f.hint}">${f.label}</button>`
     ).join('');
@@ -461,9 +473,11 @@ function syncUI() {
         const used = active.total || 0;
         const cap = active.ink;
         el.inkFill.style.width = Math.min(100, (100 * used) / cap) + '%';
-        el.inkText.textContent = `${used.toFixed(1)} / ${cap}`;
+        el.inkText.textContent = active.truncated ? `${used.toFixed(1)} / ${cap} · out of ink` : `${used.toFixed(1)} / ${cap}`;
+        if (el.inkWrap) el.inkWrap.classList.toggle('spent', !!active.truncated);
     } else {
         el.eq.textContent = state.phase === 'plot' ? 'drag on the plane' : '';
+        if (el.inkWrap) el.inkWrap.classList.remove('spent');
         el.inkFill.style.width = '0%';
         el.inkText.textContent = `0 / ${state.phase === 'parry' ? PARRY_INK : inkFor(state.family)}`;
     }
@@ -478,9 +492,11 @@ function syncUI() {
     } else if (state.phase === 'parry') {
         const left = state.parries[defenderSide()];
         const catches = state.parryPreview && state.parryPreview.merges.length > 0;
+        const armed = !!state.parryCurve && left > 0;
+        const verb = !state.parryCurve ? 'Parry' : catches ? 'Parry' : 'Lay it anyway';
         el.actions.innerHTML = `
-            <button class="primary" id="parryBtn" ${state.parryCurve && left > 0 ? '' : 'disabled'}>
-                ${catches ? 'Parry' : 'Lay it anyway'} · ${left} left
+            <button class="primary" id="parryBtn" ${armed ? '' : 'disabled'}>
+                ${verb} · ${left} left
             </button>
             <button class="ghost" id="landBtn">Let it land</button>`;
         const pb = document.getElementById('parryBtn');
