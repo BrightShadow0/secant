@@ -109,7 +109,7 @@ export function trace({ shot, roads = [], walls = [], bots = [], grace = GRACE, 
     }
 
     if (shotUsed === 0) shotUsed = traveled;
-    return { path, hit, stopped, merges, traveled, shotUsed };
+    return { path, hit, stopped, merges, traveled, shotUsed, outOfInk: stopped === 'ink' };
 }
 
 function segHit(p, q, a, b) {
