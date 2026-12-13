@@ -154,8 +154,13 @@ export function createBoard(canvas) {
             const dash = r.mirror ? [7, 5] : null;
             line(r.pts, c, Math.max(1.8, scale * 0.055), dash, r.owner === activeOwner ? 0.46 : 0.34);
         }
+        const seen = new Set();
         for (const r of list) {
             if (!r.eq) continue;
+            // Two shots of the same family and shape land on top of each other, so
+            // label the shape once instead of stacking the same equation three times.
+            if (seen.has(r.eq)) continue;
+            seen.add(r.eq);
             const p = r.pts[Math.floor(r.pts.length * 0.35)];
             if (!p) continue;
             label(r.eq, sx(p.x), sy(p.y) - 11, COLORS[r.owner], 'center', 9.5, 0.62);
